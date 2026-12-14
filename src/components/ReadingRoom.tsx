@@ -15,7 +15,6 @@ import { BookmarkDialog } from './BookmarkDialog';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { useMobileCrop } from '../hooks/useMobileCrop';
 import { exportNotes } from '../storage/exportNotes';
-import type { Panel } from './ReaderPanels';
 import type { ReactNode } from 'react';
 import { PageControls } from './PageControls';
 import { ViewControls } from './ViewControls';
@@ -30,12 +29,15 @@ interface Props {
   session: ReadingSession;
   renderLibrary: (controls: ReactNode) => ReactNode;
   viewSlot: HTMLDivElement | null;
-  onPanel: (panel: Panel) => void;
+  sidebarVisible: boolean;
+  onCloseSidebar: () => void;
+  onCloseDrawer: () => void;
+  onDismissDrawer: () => void;
   notify: (message: string) => void;
   onPageSaved: () => void;
 }
 
-export function ReadingRoom({ session, renderLibrary, viewSlot, onPanel, notify, onPageSaved }: Props) {
+export function ReadingRoom({ session, renderLibrary, viewSlot, sidebarVisible, onCloseSidebar, onCloseDrawer, onDismissDrawer, notify, onPageSaved }: Props) {
   const viewport = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
@@ -111,7 +113,7 @@ export function ReadingRoom({ session, renderLibrary, viewSlot, onPanel, notify,
     setMarkerMode(false);
     setActiveNote(note);
     setNoteJump({ note });
-    onPanel(null);
+    onCloseDrawer();
     goTo(note.page);
   }
 
@@ -143,7 +145,7 @@ export function ReadingRoom({ session, renderLibrary, viewSlot, onPanel, notify,
       else if (selectingNoteArea) setSelectingNoteArea(false);
       else if (selection) clear();
       else if (activeNote) setActiveNote(undefined);
-      else onPanel(null);
+      else onDismissDrawer();
     },
   });
 
@@ -191,10 +193,10 @@ export function ReadingRoom({ session, renderLibrary, viewSlot, onPanel, notify,
         )}
         {selectingNoteArea && <div className="note-area-tip" role="status">Drag around the area you want to note</div>}
       </section>
-      <ReaderSidebar pdf={session.pdf} marks={highlights.marks} bookmarks={bookmarks.bookmarks}
+      <ReaderSidebar visible={sidebarVisible} onClose={onCloseSidebar} pdf={session.pdf} marks={highlights.marks} bookmarks={bookmarks.bookmarks}
         pageNotes={{ entries: notes.entries, activeId: activeNote?.id, onJump: jumpToNote, onEdit: openNote }}
         currentPage={frame?.number} notify={notify}
-        onNavigate={(page, highlightId) => { onPanel(null); navigate(page, highlightId); }}
+        onNavigate={(page, highlightId) => { onCloseDrawer(); navigate(page, highlightId); }}
         onRemoveHighlight={mark => void highlights.remove(mark)}
         onEditBookmark={bookmarks.ready ? setEditingBookmark : undefined}
         onRemoveBookmark={page => void bookmarks.remove(page)}

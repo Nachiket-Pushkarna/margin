@@ -11,6 +11,8 @@ interface Props {
   sessionOnly: ReadonlySet<string>;
   activeId?: string;
   readingControls?: ReactNode;
+  visible: boolean;
+  onClose: () => void;
   onOpen: (book: Book) => void;
   onRename: (book: Book) => void;
   onRemove: (book: Book) => void;
@@ -23,17 +25,19 @@ interface Menu {
   trigger: HTMLElement;
 }
 
-export function Library({ books, sessionOnly, activeId, readingControls, onOpen, onRename, onRemove }: Props) {
+export function Library({ books, sessionOnly, activeId, readingControls, visible, onClose, onOpen, onRename, onRemove }: Props) {
   const [menu, setMenu] = useState<Menu | null>(null);
   const actions = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const node = actions.current;
-    if (!menu || !node) return;
+    if (!visible || !menu || !node) return;
     node.style.left = Math.max(8, Math.min(menu.x, innerWidth - node.offsetWidth - 8)) + 'px';
     node.style.top = Math.max(8, Math.min(menu.y, innerHeight - node.offsetHeight - 8)) + 'px';
     node.querySelector('button')?.focus();
-  }, [menu]);
+  }, [menu, visible]);
+
+  useEffect(() => { if (!visible) setMenu(null); }, [visible]);
 
   useEffect(() => {
     if (!menu) return;
@@ -73,8 +77,15 @@ export function Library({ books, sessionOnly, activeId, readingControls, onOpen,
   }
 
   return (
-    <aside className="library panel" id="libraryPanel" aria-label="Library">
-      <div className="panel-heading"><h2>Library</h2><span className="badge">{books.length}</span></div>
+    <aside className="library panel" id="libraryPanel" aria-label="Library" hidden={!visible}>
+      <div className="panel-heading">
+        <h2>Library</h2>
+        <div className="panel-heading-actions"><span className="badge">{books.length}</span>
+          <button className="tool panel-close" type="button" aria-label="Close Library" title="Close Library" onClick={onClose}>
+            <Icon name="close" />
+          </button>
+        </div>
+      </div>
       <div className="books" onScroll={() => setMenu(null)}>
         {!books.length && <p className="library-empty">Open a PDF to start reading.</p>}
         {books.map(book => (
@@ -110,7 +121,7 @@ export function Library({ books, sessionOnly, activeId, readingControls, onOpen,
       </div>
       {readingControls}
       <div className="library-bottom"><span className="local-dot" /><span>Stored on this device</span></div>
-      {menu && createPortal(
+      {visible && menu && createPortal(
         <div className="book-menu" role="menu" aria-label={'Actions for ' + menu.book.title} ref={actions}
           onKeyDown={menuKey} onBlur={event => {
             if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenu(null);

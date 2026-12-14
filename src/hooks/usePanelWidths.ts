@@ -59,5 +59,6 @@ export function usePanelWidths() {
     if (commit) savePanelWidths(next);
   }
 
-  return { limits, resize, commit: () => savePanelWidths(pending.current) };
+  const docked = { library: viewport > 650, notes: viewport > 1000 };
+  return { limits, docked, resize, commit: () => savePanelWidths(pending.current) };
 }

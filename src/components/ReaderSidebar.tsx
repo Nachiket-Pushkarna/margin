@@ -11,6 +11,8 @@ const tabs = ['Contents', 'Highlights', 'Bookmarks', 'Notes'] as const;
 type Tab = typeof tabs[number];
 
 interface Props {
+  visible: boolean;
+  onClose: () => void;
   pdf?: PDFDocumentProxy;
   marks?: Highlight[];
   bookmarks?: Bookmark[];
@@ -25,7 +27,7 @@ interface Props {
 }
 
 export function ReaderSidebar({
-  pdf, marks = [], bookmarks = [], pageNotes, currentPage, onNavigate, onRemoveHighlight,
+  visible, onClose, pdf, marks = [], bookmarks = [], pageNotes, currentPage, onNavigate, onRemoveHighlight,
   onEditBookmark, onRemoveBookmark, onExport, notify,
 }: Props) {
   const [tab, setTab] = useState<Tab>('Highlights');
@@ -49,7 +51,12 @@ export function ReaderSidebar({
   }
 
   return (
-    <aside className="notes panel" id="notesPanel" aria-label="Reading sidebar">
+    <aside className="notes panel" id="notesPanel" aria-label="Reading sidebar" hidden={!visible}>
+      <div className="panel-heading">
+        <h2>Reading sidebar</h2>
+        <button className="tool panel-close" type="button" aria-label="Close Highlights sidebar" title="Close Highlights sidebar"
+          onClick={onClose}><Icon name="close" /></button>
+      </div>
       <div className="sidebar-tabs" role="tablist" aria-label="Reading sidebar">
         {tabs.map((name, index) => (
           <button type="button" role="tab" key={name} id={id + name} aria-selected={name === tab}

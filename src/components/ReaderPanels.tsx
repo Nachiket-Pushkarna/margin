@@ -2,28 +2,31 @@ import { useRef } from 'react';
 import type { Ref } from 'react';
 import { Icon } from './Icon';
 import { BookTitle } from './BookTitle';
+import type { ResizablePanel } from '../storage/panelWidths';
 
 interface HeaderProps {
   title?: string;
-  panel: Panel;
-  onPanel: (panel: Panel) => void;
+  panelsVisible: Record<ResizablePanel, boolean>;
+  onTogglePanel: (panel: ResizablePanel) => void;
   importing: boolean;
   viewSlotRef: Ref<HTMLDivElement>;
   onImport: (file: File) => void;
 }
 
-export function Header({ title, panel, onPanel, importing, onImport, viewSlotRef }: HeaderProps) {
+export function Header({ title, panelsVisible, onTogglePanel, importing, onImport, viewSlotRef }: HeaderProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   return (
     <header className="top">
       <div className="header-leading">
         <a className="identity" href="#home" aria-label="Margin home"><span className="logo"><Icon name="brand" /></span><span className="wordmark">margin<span className="period">.</span></span></a>
-        <button className="tool mobile-library" type="button" aria-label="Library" aria-controls="libraryPanel"
-          aria-expanded={panel === 'library'} onClick={() => onPanel(panel === 'library' ? null : 'library')}>
+        <button id="library-toggle" className="tool" type="button" aria-label="Library" aria-controls="libraryPanel"
+          title={panelsVisible.library ? 'Hide Library' : 'Show Library'}
+          aria-expanded={panelsVisible.library} onClick={() => onTogglePanel('library')}>
           <Icon name="book" />
         </button>
-        <button className="tool notes-toggle" type="button" aria-label="Reading sidebar" title="Contents, highlights, bookmarks, and notes" aria-controls="notesPanel"
-          aria-expanded={panel === 'notes'} onClick={() => onPanel(panel === 'notes' ? null : 'notes')}>
+        <button id="notes-toggle" className="tool" type="button" aria-label="Highlights sidebar" aria-controls="notesPanel"
+          title={panelsVisible.notes ? 'Hide Highlights sidebar' : 'Show Highlights sidebar'}
+          aria-expanded={panelsVisible.notes} onClick={() => onTogglePanel('notes')}>
           <Icon name="highlights" />
         </button>
       </div>
@@ -44,5 +47,3 @@ export function Header({ title, panel, onPanel, importing, onImport, viewSlotRef
     </header>
   );
 }
-
-export type Panel = 'library' | 'notes' | null;
